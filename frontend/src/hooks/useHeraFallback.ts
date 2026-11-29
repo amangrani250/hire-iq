@@ -8,6 +8,7 @@ import type {
   HeraSession,
 } from '../types/hera';
 import { streamHeraReply, synthesizeHeraSpeech } from '../services/hera-api';
+import { requestUserMedia } from '../utils/media-permissions';
 
 let messageSeq = 0;
 
@@ -604,15 +605,18 @@ export function useHeraFallbackEngine(): HeraEngine {
 
   const startMicMeter = useCallback(async () => {
     if (micStreamRef.current) return;
-    if (!navigator.mediaDevices?.getUserMedia) return;
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+    const { stream } = await requestUserMedia(
+      {
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
         },
-      });
+      },
+      ['microphone']
+    );
+    if (!stream) return;
+    try {
       if (!connectedRef.current) {
         stream.getTracks().forEach((track) => track.stop());
         return;

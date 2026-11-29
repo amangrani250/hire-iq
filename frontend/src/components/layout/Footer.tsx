@@ -36,7 +36,6 @@ const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
     links: [
       { label: 'About', href: '/#about' },
       { label: 'Why HireIQ', href: '/#about' },
-      { label: 'Trust & signal', href: '/#trust' },
       {
         label: 'GitHub',
         href: 'https://github.com/amangrani250/hire-iq',

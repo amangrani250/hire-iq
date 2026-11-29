@@ -188,6 +188,8 @@ The judge uses the local toolchain during development and Judge0 CE on Vercel. R
 
 Open **HERA** from the navigation (`/hera`), or from the landing page. HERA is an always-on study companion, separate from the interview flow.
 
+HERA’s replies are rendered as rich Markdown: headings, lists, tables, links, inline code, and fenced code blocks with syntax highlighting for every language supported by highlight.js, language labels, and copy buttons. Streaming drafts use the same renderer. The text-mode model is `qwen/qwen3.8-27b`, which reliably produces structured Markdown.
+
 ### Two voice providers
 
 1. **Native speech-to-speech (preferred):** OpenAI Realtime over WebRTC. The backend mints a short-lived client secret; audio flows directly between the browser and OpenAI. HERA is interruptible through server VAD, and transcripts stream incrementally.

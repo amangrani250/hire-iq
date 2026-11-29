@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation, useNavigate, Navigate } from 'react-router-dom';
 import VideoTile from './VideoTile';
+import MediaPermissionBanner from './MediaPermissionBanner';
 import TranscriptPanel from './TranscriptPanel';
 import ControlBar from './ControlBar';
 import { useInterviewSocket } from '../hooks/useInterviewSocket';
@@ -139,12 +140,15 @@ function InterviewRoomInner({
 
   useEffect(() => {
     if (media.cameraError) {
-      toast.error('Camera unavailable — attention checks and virtual backgrounds are disabled.', {
-        id: 'camera-unavailable',
-        duration: 5000,
-      });
+      toast.error(
+        media.mediaError ?? 'Camera unavailable — attention checks and virtual backgrounds are disabled.',
+        {
+          id: 'camera-unavailable',
+          duration: 6000,
+        }
+      );
     }
-  }, [media.cameraError]);
+  }, [media.cameraError, media.mediaError]);
 
   useEffect(() => {
     interviewerSpeakingRef.current = interviewerSpeaking;
@@ -271,6 +275,9 @@ function InterviewRoomInner({
 
       <div className="room-main">
         <div className="room-video-area">
+          {media.mediaError && (
+            <MediaPermissionBanner message={media.mediaError} className="relative z-10" />
+          )}
           <VideoTile role="interviewer" name={interviewerName} speaking={interviewerSpeaking} large avatarChar="A" accentColor="hsl(var(--primary))" />
           <div className="room-small-tiles">
             <VideoTile

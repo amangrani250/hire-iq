@@ -1,12 +1,41 @@
+const PRODUCTION_API = 'https://hire-iq-backend-eight.vercel.app';
+
+/** Phones on the same Wi-Fi reach the dev server by LAN IP or *.local. */
+const isPrivateHost = (hostname: string): boolean =>
+  hostname === 'localhost' ||
+  hostname === '127.0.0.1' ||
+  hostname === '0.0.0.0' ||
+  hostname.endsWith('.local') ||
+  /^10\./.test(hostname) ||
+  /^192\.168\./.test(hostname) ||
+  /^172\.(1[6-9]|2\d|3[01])\./.test(hostname);
+
 export const API_BASE = (() => {
   const configured = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
-  if (configured) return configured;
-  return window.location.hostname === 'localhost'
-    ? 'http://localhost:8000'
-    : 'https://hire-iq-backend-eight.vercel.app';
+  const onDeviceLocalhost =
+    window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+  // A configured loopback backend only works on the machine running it. When
+  // the same build is opened from a phone, fall through to the logic below.
+  if (configured && !(/localhost|127\.0\.0\.1/.test(configured) && !onDeviceLocalhost)) {
+    return configured;
+  }
+
+  const { hostname } = window.location;
+  if (onDeviceLocalhost) {
+    return 'http://localhost:8000';
+  }
+  // LAN dev (phone/tablet): stay same-origin so Vite's /api and /ws proxies
+  // keep working, including over HTTPS.
+  if (isPrivateHost(hostname)) {
+    return '';
+  }
+  return PRODUCTION_API;
 })();
 
-export const WS_BASE = API_BASE.replace(/^http/, 'ws');
+export const WS_BASE = API_BASE
+  ? API_BASE.replace(/^http/, 'ws')
+  : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`;
 
 export const STORAGE_KEYS = {
   THEME: 'theme',

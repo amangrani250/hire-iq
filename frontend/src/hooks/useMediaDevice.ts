@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
+import { requestUserMedia, mediaEnvironmentError } from '../utils/media-permissions';
 
 interface MediaDeviceOptions {
   video?: boolean | MediaTrackConstraints;
@@ -32,24 +33,32 @@ export function useMediaDevice(options: MediaDeviceOptions = { video: true, audi
   }, []);
 
   const start = useCallback(async () => {
-    try {
-      stop();
-      const mediaStream = await navigator.mediaDevices.getUserMedia(options);
-      streamRef.current = mediaStream;
-      setStream(mediaStream);
-      setActive(true);
-      setError(null);
-    } catch (err) {
-      const msg = err instanceof DOMException
-        ? err.name === 'NotAllowedError'
-          ? 'Camera/mic access denied'
-          : err.name === 'NotFoundError'
-            ? 'No camera/mic found'
-            : err.message
-        : 'Failed to access media device';
-      setError(msg);
-      setActive(false);
+    stop();
+
+    const kinds =
+      options.video && options.audio
+        ? (['camera', 'microphone'] as const)
+        : options.video
+          ? (['camera'] as const)
+          : (['microphone'] as const);
+
+    const environmentError = mediaEnvironmentError([...kinds]);
+    if (environmentError) {
+      setError(environmentError);
+      return;
     }
+
+    const { stream: mediaStream, error: requestError } = await requestUserMedia(options, [...kinds]);
+    if (!mediaStream) {
+      setError(requestError ?? 'Failed to access media device');
+      setActive(false);
+      return;
+    }
+
+    streamRef.current = mediaStream;
+    setStream(mediaStream);
+    setActive(true);
+    setError(null);
   }, [options, stop]);
 
   const toggleVideo = useCallback(() => {

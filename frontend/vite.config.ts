@@ -1,11 +1,16 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import basicSsl from '@vitejs/plugin-basic-ssl';
 import { fileURLToPath, URL } from 'node:url';
 
 const src = fileURLToPath(new URL('./src', import.meta.url));
 
 export default defineConfig({
-  plugins: [react()],
+  // HTTPS is required for getUserMedia (camera/microphone) on anything other
+  // than localhost - phones hitting the dev server over a LAN IP otherwise get
+  // no permission prompt at all. The certificate is self-signed, so the phone
+  // shows a one-time "not private" warning that must be accepted.
+  plugins: [react(), basicSsl()],
   resolve: {
     extensions: ['.mjs', '.ts', '.tsx', '.js', '.jsx', '.json'],
     alias: {
@@ -20,7 +25,10 @@ export default defineConfig({
     },
   },
   server: {
+    // Listen on 0.0.0.0 so phones/tablets on the same network can reach it.
+    host: true,
     port: 3000,
+    strictPort: true,
     proxy: {
       '/api': {
         target: 'http://localhost:8000',
@@ -31,6 +39,10 @@ export default defineConfig({
         ws: true,
       },
     },
+  },
+  preview: {
+    host: true,
+    port: 4173,
   },
   optimizeDeps: {
     // CommonJS package with a nested default export.

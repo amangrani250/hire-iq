@@ -42,13 +42,6 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const TRUST_STATS = [
-  { value: '3', label: 'ways to practise', detail: 'Resume, technical, code' },
-  { value: '10+', label: 'coding languages', detail: 'Across technical rounds' },
-  { value: '7–30', label: 'day roadmaps', detail: 'Built around your gaps' },
-  { value: '0', label: 'sign-ups required', detail: 'Start in one click' },
-];
-
 const FEATURES = [
   {
     icon: BrainCircuit,
@@ -1394,27 +1387,6 @@ export default function LandingPage() {
           <div className="min-w-0">
             <HeroDashboard />
           </div>
-        </div>
-      </section>
-
-      {/* ── Trust band ──────────────────────────────────────────────────── */}
-      <section id="trust" className="border-b border-white/[0.07] bg-[#050914]">
-        <div className="container-page grid grid-cols-2 gap-y-8 py-10 md:grid-cols-4 md:gap-0">
-          {TRUST_STATS.map((stat, index) => (
-            <div
-              key={stat.label}
-              className={cn(
-                'px-1 md:px-8',
-                index > 0 && 'md:border-l md:border-white/[0.07]'
-              )}
-            >
-              <p className="font-display text-[30px] font-semibold leading-none tracking-[-0.04em] text-white">
-                {stat.value}
-              </p>
-              <p className="mt-2 text-[12.5px] font-medium text-white/70">{stat.label}</p>
-              <p className="mt-0.5 text-[11px] text-white/35">{stat.detail}</p>
-            </div>
-          ))}
         </div>
       </section>
 

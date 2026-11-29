@@ -31,6 +31,7 @@ import toast from 'react-hot-toast';
 import Logo from '../components/layout/Logo';
 import HeraAvatar from '../components/hera/HeraAvatar';
 import HeraMarkdown, { markdownToPlainText } from '../components/hera/HeraMarkdown';
+import MediaPermissionBanner from '../components/MediaPermissionBanner';
 import { useHeraFallbackEngine } from '../hooks/useHeraFallback';
 import { useHeraRealtimeEngine } from '../hooks/useHeraRealtime';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
@@ -78,6 +79,7 @@ const DEFAULT_PREFS: HeraPrefs = {
 
 const QUICK_PROMPTS = [
   'Explain recursion with a simple example.',
+  'Show me Fibonacci in Python with a code block.',
   'Debug this Java error with me.',
   'What should I learn first for placements?',
   'Quiz me on DBMS normalization.',
@@ -1300,6 +1302,13 @@ export default function HeraPage() {
                       <X size={12} />
                     </button>
                   </div>
+                )}
+
+                {(engine.error || error) && /microphone|camera|secure|https/i.test(engine.error || error || '') && (
+                  <MediaPermissionBanner
+                    message={engine.error || error}
+                    className="mx-3 mb-2 sm:mx-5"
+                  />
                 )}
 
                 <div className="shrink-0 border-t border-white/[0.06] bg-[#070b18]/60 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

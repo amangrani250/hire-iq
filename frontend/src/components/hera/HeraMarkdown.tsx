@@ -12,11 +12,35 @@ import {
 } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkBreaks from 'remark-breaks';
+import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeHighlight from 'rehype-highlight';
 import { all } from 'lowlight';
 import 'highlight.js/styles/github-dark.css';
 import { Check, Copy } from 'lucide-react';
 import { cn } from '../../lib/cn';
+
+const sanitizeSchema = {
+  ...defaultSchema,
+  tagNames: [
+    ...(defaultSchema.tagNames || []),
+    'details',
+    'summary',
+    'kbd',
+    'mark',
+    'input',
+  ],
+  attributes: {
+    ...defaultSchema.attributes,
+    code: [['className', /^language-./, 'hljs']],
+    pre: [['className']],
+    span: [['className']],
+    div: [['className']],
+    input: [['type', 'checkbox'], 'checked', 'disabled'],
+    '*': [...(defaultSchema.attributes?.['*'] || []), 'className'],
+  },
+};
 
 const BlockCodeContext = createContext(false);
 
@@ -212,6 +236,16 @@ const components: Components = {
       {children}
     </h4>
   ),
+  h5: ({ children }) => (
+    <h5 className="mb-1 mt-3 text-[12.5px] font-semibold text-white/85 first:mt-0">
+      {children}
+    </h5>
+  ),
+  h6: ({ children }) => (
+    <h6 className="mb-1 mt-3 text-[12px] font-semibold uppercase tracking-[0.06em] text-white/65 first:mt-0">
+      {children}
+    </h6>
+  ),
   p: ({ children }) => (
     <p className="my-1.5 leading-[1.7] first:mt-0 last:mb-0">{children}</p>
   ),
@@ -294,6 +328,19 @@ const components: Components = {
       {children}
     </kbd>
   ),
+  mark: ({ children }) => (
+    <mark className="rounded bg-violet-400/20 px-0.5 text-white/90">{children}</mark>
+  ),
+  details: ({ children }) => (
+    <details className="my-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5">
+      {children}
+    </details>
+  ),
+  summary: ({ children }) => (
+    <summary className="cursor-pointer text-[12px] font-medium text-white/75">
+      {children}
+    </summary>
+  ),
   sup: ({ children }) => <sup className="text-[0.7em]">{children}</sup>,
   sub: ({ children }) => <sub className="text-[0.7em]">{children}</sub>,
 };
@@ -319,13 +366,15 @@ export const HeraMarkdown = memo(function HeraMarkdown({
       )}
     >
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkBreaks]}
         rehypePlugins={[
+          rehypeRaw,
+          [rehypeSanitize, sanitizeSchema],
           [
             rehypeHighlight,
             {
               languages: all,
-              detect: false,
+              detect: true,
               ignoreMissing: true,
             },
           ],

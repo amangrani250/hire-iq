@@ -6,6 +6,7 @@ import type {
   HeraMessage,
   HeraSession,
 } from '../types/hera';
+import { requestUserMedia } from '../utils/media-permissions';
 
 let messageSeq = 0;
 
@@ -397,25 +398,32 @@ export function useHeraRealtimeEngine(): HeraEngine {
       }
 
       let localStream: MediaStream | null = null;
-      if (options.voiceInput && navigator.mediaDevices?.getUserMedia) {
-        try {
-          localStream = await navigator.mediaDevices.getUserMedia({
+      if (options.voiceInput) {
+        const { stream: micStream, error: micError } = await requestUserMedia(
+          {
             audio: {
               echoCancellation: true,
               noiseSuppression: true,
               autoGainControl: true,
             },
-          });
+          },
+          ['microphone']
+        );
+
+        if (micStream) {
+          localStream = micStream;
           localStreamRef.current = localStream;
           localStream
             .getAudioTracks()
             .forEach((track) => {
               track.enabled = !options.muted;
             });
-        } catch {
+        } else {
           localStream = null;
           setError(
-            'Microphone access was blocked. HERA can still reply in text - or allow the microphone and start a new voice session.'
+            micError
+              ? `${micError} HERA can still reply in text - or allow the microphone and start a new voice session.`
+              : 'Microphone access was blocked. HERA can still reply in text - or allow the microphone and start a new voice session.'
           );
         }
       }

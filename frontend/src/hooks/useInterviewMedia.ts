@@ -6,6 +6,7 @@ import type {
 } from '@mediapipe/tasks-vision';
 import { getBackground } from '../lib/backgrounds';
 import { clearRecording, recordingExtension, saveRecording, type RecordingBundle } from '../lib/recording-store';
+import { requestUserMedia, mediaEnvironmentError, describeMediaError, type MediaKind } from '../utils/media-permissions';
 import type {
   AttentionState,
   AttentionStats,
@@ -113,6 +114,8 @@ interface UseInterviewMediaReturn {
   previewStream: MediaStream | null;
   videoReady: boolean;
   cameraError: boolean;
+  /** Actionable reason when the camera/mic could not be started. */
+  mediaError: string | null;
   effectsReady: boolean;
   effectsError: boolean;
   attention: AttentionState;
@@ -137,6 +140,7 @@ export function useInterviewMedia({
   const [previewStream, setPreviewStream] = useState<MediaStream | null>(null);
   const [videoReady, setVideoReady] = useState(false);
   const [cameraError, setCameraError] = useState(false);
+  const [mediaError, setMediaError] = useState<string | null>(null);
   const [effectsReady, setEffectsReady] = useState(false);
   const [effectsError, setEffectsError] = useState(false);
   const [attention, setAttention] = useState<AttentionState>(STATUS.initializing);
@@ -867,46 +871,67 @@ export function useInterviewMedia({
 
     const init = async () => {
       try {
+        const environmentError = mediaEnvironmentError(['camera', 'microphone']);
+        if (environmentError) {
+          setMediaError(environmentError);
+          setCameraError(true);
+          setVideoReady(false);
+          startRecorder();
+          frameRef.current = requestAnimationFrame(loop);
+          return;
+        }
+
         let media: MediaStream | null = null;
-        try {
-          media = await navigator.mediaDevices.getUserMedia({
-            video: {
-              width: { ideal: 1280 },
-              height: { ideal: 720 },
-              frameRate: { ideal: 30, max: 30 },
-              facingMode: 'user',
-            },
-            audio: {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true,
-            },
-          });
-        } catch {
-          try {
-            media = await navigator.mediaDevices.getUserMedia({
+        let failure: string | null = null;
+
+        const attempts: Array<{ constraints: MediaStreamConstraints; kinds: MediaKind[] }> = [
+          {
+            constraints: {
               video: {
                 width: { ideal: 1280 },
                 height: { ideal: 720 },
                 frameRate: { ideal: 30, max: 30 },
                 facingMode: 'user',
               },
-              audio: false,
-            });
-          } catch {
-            try {
-              media = await navigator.mediaDevices.getUserMedia({
-                video: false,
-                audio: {
-                  echoCancellation: true,
-                  noiseSuppression: true,
-                  autoGainControl: true,
-                },
-              });
-            } catch {
-              media = null;
-            }
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+              },
+            },
+            kinds: ['camera', 'microphone'],
+          },
+          {
+            // Some Android/iOS builds reject the combined HD request.
+            constraints: { video: { facingMode: 'user' }, audio: true },
+            kinds: ['camera', 'microphone'],
+          },
+          {
+            constraints: { video: { facingMode: 'user' }, audio: false },
+            kinds: ['camera'],
+          },
+          {
+            constraints: { video: false, audio: true },
+            kinds: ['microphone'],
+          },
+        ];
+
+        for (const attempt of attempts) {
+          const result = await requestUserMedia(attempt.constraints, attempt.kinds);
+          if (result.stream) {
+            media = result.stream;
+            failure = null;
+            break;
           }
+          // Keep the first (most specific) failure so a total denial still
+          // reports "permission blocked" rather than "no camera".
+          if (!failure) failure = result.error;
+        }
+
+        if (!media) {
+          setMediaError(failure ?? 'Camera and microphone could not be started.');
+        } else {
+          setMediaError(null);
         }
 
         if (!isCurrent()) {
@@ -966,6 +991,7 @@ export function useInterviewMedia({
       } catch (error) {
         console.error('Camera initialisation failed.', error);
         if (!isCurrent()) return;
+        setMediaError(describeMediaError(error, ['camera', 'microphone']));
         setCameraError(true);
         setVideoReady(false);
         startRecorder();
@@ -1067,6 +1093,7 @@ export function useInterviewMedia({
     previewStream,
     videoReady,
     cameraError,
+    mediaError,
     effectsReady,
     effectsError,
     attention,

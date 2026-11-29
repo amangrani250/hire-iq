@@ -211,6 +211,8 @@ def config() -> dict[str, Any]:
         "available": True,
         "provider": "realtime" if settings.HERA_REALTIME_AVAILABLE else "browser",
         "realtime_available": settings.HERA_REALTIME_AVAILABLE,
+        "model": settings.HERA_MODEL,
+        "rendering": "markdown+gfm+highlight",
         "realtime": {
             "model": settings.HERA_REALTIME_MODEL,
             "voices": ["shimmer", "coral", "nova", "sage", "alloy"],
@@ -275,38 +277,64 @@ async def _stream_completion(
     messages: list[dict[str, str]], max_tokens: int
 ) -> AsyncIterator[str]:
     client = await get_http_client()
-    providers: list[tuple[str, str, dict[str, str], dict[str, Any]]] = []
 
     if settings.GROQ_API_KEY.strip():
-        providers.append(
-            (
-                "groq",
-                "https://api.groq.com/openai/v1/chat/completions",
-                {
-                    "Authorization": f"Bearer {settings.GROQ_API_KEY.strip()}",
-                    "Content-Type": "application/json",
-                    "Accept": "text/event-stream",
-                },
-                {
-                    "model": settings.HERA_MODEL,
-                    "messages": messages,
-                    "temperature": 0.65,
-                    "max_tokens": max_tokens,
-                    "stream": True,
-                },
-            )
-        )
+        headers = {
+            "Authorization": f"Bearer {settings.GROQ_API_KEY.strip()}",
+            "Content-Type": "application/json",
+            "Accept": "text/event-stream",
+        }
+        models: list[str] = []
+        for candidate in (
+            settings.HERA_MODEL,
+            settings.GROQ_MODEL_ANALYSIS,
+            *settings.GROQ_MODELS,
+        ):
+            model = (candidate or "").strip()
+            if model and model not in models:
+                models.append(model)
+
+        for model in models:
+            payload = {
+                "model": model,
+                "messages": messages,
+                "temperature": 0.65,
+                "max_tokens": max_tokens,
+                "stream": True,
+            }
+            produced = False
+            try:
+                async for token in _sse_tokens(
+                    client,
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers,
+                    payload,
+                ):
+                    if not produced:
+                        log.info("HERA stream model: %s", model)
+                    produced = True
+                    yield token
+                if produced:
+                    return
+                log.warning("HERA model %s returned no tokens; trying the next model", model)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                log.warning("HERA stream model %s failed: %s", model, exc)
+                if produced:
+                    raise
 
     if settings.OPENAI_KEY_USABLE:
-        providers.append(
-            (
-                "openai",
+        headers = {
+            "Authorization": f"Bearer {settings.OPENAI_API_KEY.strip()}",
+            "Content-Type": "application/json",
+            "Accept": "text/event-stream",
+        }
+        try:
+            async for token in _sse_tokens(
+                client,
                 "https://api.openai.com/v1/chat/completions",
-                {
-                    "Authorization": f"Bearer {settings.OPENAI_API_KEY.strip()}",
-                    "Content-Type": "application/json",
-                    "Accept": "text/event-stream",
-                },
+                headers,
                 {
                     "model": settings.OPENAI_CHAT_MODEL,
                     "messages": messages,
@@ -314,31 +342,17 @@ async def _stream_completion(
                     "max_tokens": max_tokens,
                     "stream": True,
                 },
-            )
-        )
-
-    if not providers:
-        text = await call_llm(messages, task="interview", max_tokens=max_tokens)
-        if text:
-            yield text
-        return
-
-    produced = False
-    for name, url, headers, payload in providers:
-        try:
-            async for token in _sse_tokens(client, url, headers, payload):
-                produced = True
+            ):
                 yield token
             return
         except asyncio.CancelledError:
             raise
         except Exception as exc:
-            log.warning("HERA stream provider %s failed: %s", name, exc)
-            if produced:
-                raise
+            log.warning("HERA OpenAI stream failed: %s", exc)
 
-    # Streaming failed before producing a token; use the regular retrying call.
-    text = await call_llm(messages, task="interview", max_tokens=max_tokens)
+    # Streaming produced nothing. The analysis model is the Markdown-capable
+    # HERA model, so use it for the final non-streaming attempt.
+    text = await call_llm(messages, task="analysis", max_tokens=max_tokens)
     if text:
         yield text
 

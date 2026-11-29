@@ -1,5 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { getMimeType } from '../utils';
+import { requestUserMedia } from '../utils/media-permissions';
 
 interface UseAudioRecorderOptions {
   onResult: (blob: Blob) => void;
@@ -40,16 +41,22 @@ export function useAudioRecorder({
         return persistentStreamRef.current;
       }
     }
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-        channelCount: 1,
-        sampleRate: 16000,
+    const { stream, error } = await requestUserMedia(
+      {
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+          sampleRate: 16000,
+        },
+        video: false,
       },
-      video: false,
-    });
+      ['microphone']
+    );
+    if (!stream) {
+      throw new Error(error ?? 'Microphone could not be started.');
+    }
     persistentStreamRef.current = stream;
     return stream;
   }, []);
