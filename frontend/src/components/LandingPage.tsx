@@ -1020,10 +1020,6 @@ export default function LandingPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.22, ease: EASE }}
             >
-              <Button as={Link} to="/upload" size="lg" className="w-full sm:w-auto">
-                Get Started Free
-                <ArrowRight size={16} />
-              </Button>
               <Button
                 as="a"
                 href="#features"
