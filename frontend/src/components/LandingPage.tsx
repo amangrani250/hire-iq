@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
-  Bell,
   BrainCircuit,
   Briefcase,
   Check,
@@ -19,16 +18,11 @@ import {
   FileCode,
   FileText,
   Gauge,
-  LayoutDashboard,
   ListChecks,
-  Map,
   MessageSquare,
   Mic,
-  Search,
-  Settings2,
   ShieldCheck,
   Sparkles,
-  Star,
   Target,
   Terminal,
   TrendingUp,
@@ -136,36 +130,6 @@ const COMPARISON = [
   ['Question banks', 'Questions from your resume'],
   ['A score with no context', 'Transcript, strengths, and next steps'],
   ['Guesswork between rounds', 'Skill gaps and a day-by-day plan'],
-];
-
-const TESTIMONIALS = [
-  {
-    quote:
-      'The follow-up questions were the part that got me. Aira caught the gap in my answer and pushed on it — exactly like the real interview did.',
-    name: 'Aarav Mehta',
-    role: 'Frontend Engineer',
-    detail: 'Senior · React',
-    initials: 'AM',
-    tone: 'from-indigo-500 to-violet-600',
-  },
-  {
-    quote:
-      'I had been rewriting my resume for weeks. The ATS breakdown told me what to cut and what to prove in about ten minutes.',
-    name: 'Sofia Ramirez',
-    role: 'Product Analyst',
-    detail: 'Career switch',
-    initials: 'SR',
-    tone: 'from-violet-500 to-fuchsia-600',
-  },
-  {
-    quote:
-      'The 14-day roadmap gave me a structure when I felt overwhelmed. Study, practise, revise — in that order, every day.',
-    name: 'Daniel Okafor',
-    role: 'New Grad · CS',
-    detail: 'Backend track',
-    initials: 'DO',
-    tone: 'from-sky-500 to-indigo-600',
-  },
 ];
 
 interface RevealProps {
@@ -332,16 +296,6 @@ function Waveform({
   );
 }
 
-function Stars() {
-  return (
-    <div className="flex items-center gap-0.5" aria-label="Rated 5 out of 5">
-      {Array.from({ length: 5 }).map((_, index) => (
-        <Star key={index} size={13} className="fill-primary text-primary" />
-      ))}
-    </div>
-  );
-}
-
 /* ────────────────────────────────────────────────────────────────────────────
    Dashboard previews
    ──────────────────────────────────────────────────────────────────────────── */
@@ -494,293 +448,6 @@ function HeroDashboard() {
           </div>
         </div>
       </motion.div>
-    </div>
-  );
-}
-
-const DASH_NAV = [
-  { label: 'Overview', icon: LayoutDashboard, active: true },
-  { label: 'Resume', icon: FileText },
-  { label: 'Interviews', icon: Mic },
-  { label: 'Skills', icon: BarChart3 },
-  { label: 'Roadmap', icon: Map },
-  { label: 'Settings', icon: Settings2 },
-];
-
-const DASH_KPIS = [
-  { label: 'Resume score', value: '92', unit: '/100', change: '+6 this week', icon: FileText },
-  { label: 'Interview score', value: '8.4', unit: '/10', change: '+0.7 this week', icon: Mic },
-  { label: 'Skills tracked', value: '14', unit: '', change: '3 gaps open', icon: BarChart3 },
-  { label: 'Roadmap', value: '7', unit: ' days', change: 'On track', icon: Map },
-];
-
-function DashboardMock() {
-  return (
-    <div
-      className="relative mx-auto max-w-[1120px]"
-      role="img"
-      aria-label="HireIQ dashboard showing resume score 92, interview score 8.4, skill analysis, recommended roles, and next actions."
-    >
-      <div
-        aria-hidden="true"
-        className="absolute -inset-x-4 -inset-y-12 -z-10 rounded-[56px] blur-3xl"
-        style={{
-          backgroundImage:
-            'radial-gradient(ellipse 55% 55% at 50% 40%, hsl(var(--primary) / 0.28), transparent 72%)',
-        }}
-      />
-
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-1.5 shadow-[0_60px_140px_-50px_rgba(76,29,149,0.85)]">
-        <div className="overflow-hidden rounded-xl border border-white/[0.06] bg-[#080d1c]">
-          <div className="flex items-center gap-2 border-b border-white/[0.06] px-3 py-2.5">
-            <span className="flex gap-1.5" aria-hidden="true">
-              <span className="h-2 w-2 rounded-full bg-white/15" />
-              <span className="h-2 w-2 rounded-full bg-white/15" />
-              <span className="h-2 w-2 rounded-full bg-white/15" />
-            </span>
-            <span className="mx-auto flex items-center gap-1.5 truncate rounded-md border border-white/[0.06] bg-white/[0.03] px-2.5 py-0.5 font-mono text-[8.5px] text-white/35">
-              <ShieldCheck size={9} className="text-emerald-300" />
-              app.hireiq.com/dashboard
-            </span>
-            <span className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[8px] text-white/40 sm:inline-flex">
-              Demo workspace
-            </span>
-          </div>
-
-          <div className="flex">
-            <aside className="hidden w-[172px] shrink-0 flex-col border-r border-white/[0.06] bg-white/[0.015] p-3 md:flex">
-              <div className="flex items-center gap-2 px-1">
-                <span className="flex h-6 w-6 items-center justify-center gap-[2px] rounded-md bg-gradient-to-br from-indigo-500 to-violet-600">
-                  <span className="h-2 w-[2px] rounded-full bg-white/80" />
-                  <span className="h-3 w-[2px] rounded-full bg-white" />
-                  <span className="h-2.5 w-[2px] rounded-full bg-white/90" />
-                </span>
-                <span className="text-[11px] font-semibold text-white">HireIQ</span>
-                <span className="ml-auto rounded border border-white/10 px-1 py-0.5 font-mono text-[6.5px] tracking-[0.08em] text-white/35">
-                  PRO
-                </span>
-              </div>
-
-              <nav className="mt-4 space-y-0.5">
-                {DASH_NAV.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <span
-                      key={item.label}
-                      className={cn(
-                        'flex items-center gap-2 rounded-md px-2 py-1.5 text-[9px]',
-                        item.active
-                          ? 'bg-violet-500/15 font-medium text-violet-200'
-                          : 'text-white/40'
-                      )}
-                    >
-                      <Icon size={11} />
-                      {item.label}
-                      {item.active && (
-                        <span className="ml-auto h-1 w-1 rounded-full bg-violet-300" />
-                      )}
-                    </span>
-                  );
-                })}
-              </nav>
-
-              <div className="mt-auto rounded-lg border border-white/[0.07] bg-white/[0.03] p-2.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <p className="text-[9px] font-medium text-white/70">Aira is online</p>
-                </div>
-                <p className="mt-1 text-[8px] leading-relaxed text-white/35">
-                  Ask about your gaps or next round.
-                </p>
-                <span className="mt-2 block rounded border border-violet-400/20 bg-violet-500/10 px-2 py-1 text-center text-[8px] font-medium text-violet-200">
-                  Ask Aira
-                </span>
-              </div>
-            </aside>
-
-            <div className="min-w-0 flex-1 p-3 sm:p-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[13px] font-semibold text-white">Career overview</p>
-                  <p className="mt-0.5 font-mono text-[7.5px] uppercase tracking-[0.12em] text-white/30">
-                    Updated after your last session
-                  </p>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="hidden items-center gap-1.5 rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-1 text-[8px] text-white/35 sm:flex">
-                    <Search size={9} />
-                    Search
-                  </span>
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md border border-white/[0.07] text-white/40">
-                    <Bell size={10} />
-                  </span>
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-[7.5px] font-medium text-white/70">
-                    AM
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
-                {DASH_KPIS.map((kpi) => {
-                  const Icon = kpi.icon;
-                  return (
-                    <div
-                      key={kpi.label}
-                      className="rounded-lg border border-white/[0.07] bg-white/[0.03] p-2.5"
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="flex h-5 w-5 items-center justify-center rounded border border-white/[0.06] bg-white/[0.03] text-violet-300">
-                          <Icon size={10} />
-                        </span>
-                        <span className="text-right text-[6.5px] font-medium text-emerald-300">
-                          {kpi.change}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-[8px] text-white/35">{kpi.label}</p>
-                      <p className="mt-0.5 font-display text-[15px] font-semibold leading-none tracking-[-0.03em] text-white">
-                        {kpi.value}
-                        <span className="ml-0.5 text-[8px] font-normal tracking-normal text-white/30">
-                          {kpi.unit}
-                        </span>
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="mt-2 grid gap-2 lg:grid-cols-12">
-                <div className="rounded-lg border border-white/[0.07] bg-white/[0.03] p-3 lg:col-span-5">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[8px] uppercase tracking-[0.12em] text-white/35">
-                      Skill analysis
-                    </p>
-                    <span className="rounded border border-amber-400/20 bg-amber-400/10 px-1.5 py-0.5 text-[6.5px] font-medium text-amber-300">
-                      3 gaps
-                    </span>
-                  </div>
-                  <div className="mt-2.5 space-y-2">
-                    {[
-                      ['React', 88, 'bg-emerald-400'],
-                      ['System design', 74, 'bg-amber-400'],
-                      ['Communication', 81, 'bg-violet-400'],
-                      ['Python', 92, 'bg-emerald-400'],
-                    ].map(([label, value, tone]) => (
-                      <div key={label as string}>
-                        <div className="flex items-center justify-between text-[7.5px]">
-                          <span className="text-white/45">{label as string}</span>
-                          <span className="font-mono text-white/60">{value as number}</span>
-                        </div>
-                        <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/[0.07]">
-                          <div
-                            className={cn('h-full rounded-full', tone as string)}
-                            style={{ width: `${value}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="rounded-lg border border-white/[0.07] bg-white/[0.03] p-3 lg:col-span-7">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[8px] uppercase tracking-[0.12em] text-white/35">
-                      Interview performance
-                    </p>
-                    <div className="flex items-center gap-1.5">
-                      <span className="rounded border border-violet-400/20 bg-violet-500/10 px-1.5 py-0.5 text-[6.5px] font-medium text-violet-200">
-                        Last 5 rounds
-                      </span>
-                      <span className="font-display text-[11px] font-semibold text-white">
-                        8.4
-                      </span>
-                    </div>
-                  </div>
-                  <AreaChart id="dash-perf" className="mt-2 h-[74px] w-full" />
-                  <div className="mt-2 flex items-center justify-between font-mono text-[6.5px] uppercase tracking-[0.08em] text-white/30">
-                    <span>Clarity 86</span>
-                    <span>Structure 78</span>
-                    <span>Depth 72</span>
-                    <span>Pace 84</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-2 grid gap-2 lg:grid-cols-12">
-                <div className="rounded-lg border border-white/[0.07] bg-white/[0.03] p-3 lg:col-span-7">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[8px] uppercase tracking-[0.12em] text-white/35">
-                      Recommended roles
-                    </p>
-                    <span className="text-[7.5px] font-medium text-violet-300">View all</span>
-                  </div>
-                  <div className="mt-2 space-y-1.5">
-                    {[
-                      ['Frontend Engineer', 92],
-                      ['Full-stack Engineer', 86],
-                      ['Product Engineer', 81],
-                    ].map(([role, match]) => (
-                      <div key={role as string} className="flex items-center gap-2">
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-white/[0.06] bg-white/[0.03] text-white/35">
-                          <Briefcase size={9} />
-                        </span>
-                        <span className="flex-1 truncate text-[8.5px] text-white/60">
-                          {role as string}
-                        </span>
-                        <div className="h-1 w-14 overflow-hidden rounded-full bg-white/[0.07]">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-violet-400"
-                            style={{ width: `${match}%` }}
-                          />
-                        </div>
-                        <span className="w-6 text-right font-mono text-[7.5px] text-white/45">
-                          {match as number}%
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="rounded-lg border border-white/[0.07] bg-white/[0.03] p-3 lg:col-span-5">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[8px] uppercase tracking-[0.12em] text-white/35">
-                      Next actions
-                    </p>
-                    <span className="text-[7px] text-white/30">2 of 3</span>
-                  </div>
-                  <ul className="mt-2 space-y-1.5">
-                    {[
-                      ['Add impact metrics', true],
-                      ['Rehearse system design', true],
-                      ['Update ATS keywords', false],
-                    ].map(([label, done]) => (
-                      <li key={label as string} className="flex items-center gap-1.5">
-                        <span
-                          className={cn(
-                            'flex h-3 w-3 shrink-0 items-center justify-center rounded-full border',
-                            done
-                              ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300'
-                              : 'border-white/15 text-white/25'
-                          )}
-                        >
-                          <Check size={7} />
-                        </span>
-                        <span
-                          className={cn(
-                            'text-[8.5px]',
-                            done ? 'text-white/55' : 'text-white/30'
-                          )}
-                        >
-                          {label as string}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
@@ -1827,50 +1494,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Dashboard preview ───────────────────────────────────────────── */}
-      <section className="container-page py-20 lg:py-28" id="product">
-        <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <p className="eyebrow eyebrow-dot">The product</p>
-            <h2 className="mt-4 text-[clamp(2rem,3.4vw,2.9rem)] font-semibold tracking-[-0.035em] text-foreground">
-              Your career, in one dashboard.
-            </h2>
-            <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-muted-foreground">
-              Resume score, skill analysis, interview performance, and career recommendations —
-              updated after every session, so progress is something you can see.
-            </p>
-          </div>
-          <Button as={Link} to="/builder" variant="outline" className="shrink-0">
-            Open the resume studio
-            <ArrowUpRight size={14} />
-          </Button>
-        </Reveal>
-
-        <Reveal delay={0.08} className="mt-14">
-          <DashboardMock />
-        </Reveal>
-
-        <div className="mt-10 grid gap-4 sm:grid-cols-3">
-          {[
-            ['Resume score', 'An ATS-ready score with the specific fixes behind it.'],
-            ['Skill analysis', 'What you can prove, what the role expects, what to close.'],
-            ['Interview performance', 'Clarity, structure, depth, and pace across rounds.'],
-          ].map(([title, copy], index) => (
-            <Reveal key={title} delay={index * 0.05}>
-              <div className="flex h-full items-start gap-3 rounded-xl border border-border bg-card p-4">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success/10 text-success">
-                  <CheckCircle2 size={13} />
-                </span>
-                <div>
-                  <p className="text-[12.5px] font-semibold text-foreground">{title}</p>
-                  <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">{copy}</p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
       {/* ── Why HireIQ ──────────────────────────────────────────────────── */}
       <section
         id="about"
@@ -1949,50 +1572,6 @@ export default function LandingPage() {
               </div>
             </div>
           </Reveal>
-        </div>
-      </section>
-
-      {/* ── Testimonials ────────────────────────────────────────────────── */}
-      <section className="container-page py-20 lg:py-28">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow justify-center">Testimonials</p>
-          <h2 className="mt-4 text-[clamp(2rem,3.4vw,2.9rem)] font-semibold tracking-[-0.035em] text-foreground">
-            Built for the people who rehearse.
-          </h2>
-          <p className="mt-4 text-[14.5px] leading-relaxed text-muted-foreground">
-            Different starting points, the same outcome: walking into the room knowing what to say.
-          </p>
-        </Reveal>
-
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {TESTIMONIALS.map((testimonial, index) => (
-            <Reveal key={testimonial.name} delay={index * 0.06} className="h-full">
-              <figure className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-md">
-                <Stars />
-                <blockquote className="mt-4 flex-1 text-[13px] leading-relaxed text-foreground/85">
-                  “{testimonial.quote}”
-                </blockquote>
-                <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-5">
-                  <span
-                    className={cn(
-                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-[11px] font-semibold text-white',
-                      testimonial.tone
-                    )}
-                  >
-                    {testimonial.initials}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-[12.5px] font-semibold text-foreground">
-                      {testimonial.name}
-                    </p>
-                    <p className="truncate text-[11px] text-muted-foreground">
-                      {testimonial.role} · {testimonial.detail}
-                    </p>
-                  </div>
-                </figcaption>
-              </figure>
-            </Reveal>
-          ))}
         </div>
       </section>
 

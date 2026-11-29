@@ -3,65 +3,17 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Menu, Monitor, Moon, Sun, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { useTheme } from '../../contexts/ThemeContext';
-import { getEnabledFeatures } from '../../config/features';
 import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
 import Button from '../ui/Button';
+import { NAV_GROUPS, groupIsActive } from './nav-config';
 import type { ThemeMode } from '../../types';
-
-interface NavLinkItem {
-  to: string;
-  label: string;
-}
-
-interface NavGroup {
-  label: string;
-  to?: string;
-  items?: NavLinkItem[];
-  match?: string[];
-}
-
-const enabledPaths = new Set(getEnabledFeatures().map((feature) => feature.path));
-
-const PRACTICE_ITEMS: NavLinkItem[] = [
-  { to: '/upload', label: 'Resume interview' },
-  { to: '/tech-interview', label: 'Technical round' },
-  { to: '/job-prep', label: 'Job prep' },
-].filter((item) => item.to === '/upload' || enabledPaths.has(item.to));
-
-const RESUME_ITEMS: NavLinkItem[] = [
-  { to: '/builder', label: 'Resume builder' },
-  { to: '/saved', label: 'Saved resumes' },
-].filter((item) => enabledPaths.has(item.to));
-
-const NAV_GROUPS: NavGroup[] = [
-  {
-    label: 'Practice',
-    items: PRACTICE_ITEMS,
-    match: ['/upload', '/tech-interview', '/job-prep', '/job-roadmap'],
-  },
-  {
-    label: 'Resume',
-    items: RESUME_ITEMS,
-    match: ['/builder', '/saved'],
-  },
-  ...(enabledPaths.has('/hera') ? [{ label: 'HERA', to: '/hera' }] : []),
-  ...(enabledPaths.has('/coding-lab')
-    ? [{ label: 'Code Lab', to: '/coding-lab' }]
-    : []),
-].filter((group) => (group.items?.length ?? 0) > 0 || group.to);
 
 const THEME_OPTIONS: Array<{ value: ThemeMode; label: string; icon: typeof Sun }> = [
   { value: 'light', label: 'Light', icon: Sun },
   { value: 'dark', label: 'Dark', icon: Moon },
   { value: 'system', label: 'System', icon: Monitor },
 ];
-
-function groupIsActive(group: NavGroup, pathname: string): boolean {
-  if (group.to) return pathname === group.to;
-  if (group.match?.includes(pathname)) return true;
-  return group.items?.some((item) => pathname === item.to || pathname.startsWith(`${item.to}/`)) ?? false;
-}
 
 function deviceSupportsHover(): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;

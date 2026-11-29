@@ -27,7 +27,6 @@ const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
       { label: 'How it works', href: '/#how-it-works' },
       { label: 'Features', href: '/#features' },
       { label: 'Code lab showcase', href: '/#code-lab' },
-      { label: 'Dashboard preview', href: '/#product' },
       { label: 'Saved resumes', to: '/saved' },
     ],
   },
