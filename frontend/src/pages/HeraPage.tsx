@@ -233,6 +233,7 @@ function readSavedResumeProfile(): Partial<HeraProfile> | null {
     const saved = JSON.parse(raw) as Array<{
       name?: string;
       createdAt?: string;
+      updatedAt?: string;
       resume?: {
         personal_info?: { full_name?: string; title?: string };
         skills?: string[];
@@ -241,7 +242,7 @@ function readSavedResumeProfile(): Partial<HeraProfile> | null {
     }>;
     if (!Array.isArray(saved) || saved.length === 0) return null;
     const latest = [...saved].sort((a, b) =>
-      String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
+      String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''))
     )[0];
     const resume = latest.resume || {};
     const firstProject = resume.projects?.[0];

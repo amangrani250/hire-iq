@@ -1,16 +1,18 @@
-import { useState, useRef } from 'react';
-import { Download, Copy, Save, Upload, Printer, Eye, Edit3 } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Download, Copy, Save, Upload, Printer, Eye, Edit3, FolderOpen } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import ResumeForm from '../components/resume/ResumeForm';
 import ResumePreview from '../components/resume/ResumePreview';
 import TemplateSelector from '../components/ui/TemplateSelector';
 import AtsScore from '../components/ui/AtsScore';
-import { useResumeActions, useResumeDocument } from '../contexts/ResumeContext';
+import { useResumeActions, useResumeDocument, useResumeMeta } from '../contexts/ResumeContext';
 import { usePdfExport } from '../hooks/usePdfExport';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useIsMobile } from '../hooks/useMediaQuery';
 import { useAnalyzeResume } from '../services';
+import { buildResumeName, resumeHasContent } from '../lib/resume-storage';
 import type { ProfileData } from '../types';
 import type { Resume } from '../types';
 
@@ -95,23 +97,59 @@ export default function BuilderPage() {
   const isMobile = useIsMobile();
   const resume = useResumeDocument();
   const { setResume, setAts, saveResume } = useResumeActions();
+  const { storageError } = useResumeMeta();
   const { exportPdf, exporting } = usePdfExport();
   const analyzeMutation = useAnalyzeResume();
+  const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [jobRole, setJobRole] = useState('');
   const [mobileView, setMobileView] = useState<'editor' | 'preview'>('editor');
   const [saving, setSaving] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
   const [focusField, setFocusField] = useState<string | null>(null);
+  const savedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (savedTimerRef.current) window.clearTimeout(savedTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    if (storageError) toast.error(storageError, { id: 'resume-storage' });
+  }, [storageError]);
+
+  const handleSaveRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        handleSaveRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const handleSave = () => {
-    setSaving(true);
-    const name = resume.personal_info?.full_name
-      ? `${resume.personal_info.full_name}'s Resume`
-      : `Resume ${new Date().toLocaleDateString()}`;
+    if (!resumeHasContent(resume)) {
+      toast.error('Add your name or a few details before saving.');
+      return;
+    }
+
+    const name = buildResumeName(resume);
     saveResume(name);
-    toast.success('Saved locally!');
-    setTimeout(() => setSaving(false), 600);
+
+    setSaving(true);
+    setJustSaved(true);
+    toast.success(`Saved “${name}” to this device`, { id: 'resume-saved' });
+
+    if (savedTimerRef.current) window.clearTimeout(savedTimerRef.current);
+    savedTimerRef.current = window.setTimeout(() => {
+      setSaving(false);
+      setJustSaved(false);
+    }, 1600);
   };
+
+  handleSaveRef.current = handleSave;
 
   const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -186,8 +224,22 @@ export default function BuilderPage() {
                 <Printer size={13} /> Print
               </button>
 
+              <button
+                onClick={() => navigate('/saved')}
+                className="btn btn-secondary btn-sm shrink-0 hidden md:inline-flex"
+                title="Open saved resumes"
+              >
+                <FolderOpen size={13} /> <span className="hidden xl:inline">Saved</span>
+              </button>
+
+              <button onClick={handleSave} disabled={saving}
+                className={`btn btn-primary btn-sm shrink-0 transition-colors ${justSaved ? 'bg-success text-white hover:bg-success' : ''}`}
+                title="Save this resume to this browser">
+                <Save size={13} /> <span className="hidden sm:inline">{justSaved ? 'Saved' : 'Save'}</span>
+              </button>
+
               <button onClick={() => exportPdf('resume-preview', `${resume.personal_info?.full_name || 'resume'}.pdf`)}
-                disabled={exporting} className="btn btn-primary btn-sm shrink-0">
+                disabled={exporting} className="btn btn-secondary btn-sm shrink-0">
                 <Download size={13} /> {exporting ? 'Exporting...' : 'PDF'}
               </button>
             </div>
@@ -202,8 +254,8 @@ export default function BuilderPage() {
             <button onClick={handleCopy} className="btn btn-secondary btn-sm flex-1 justify-center">
               <Copy size={12} /> Copy
             </button>
-            <button onClick={handleSave} disabled={saving} className="btn btn-secondary btn-sm flex-1 justify-center">
-              <Save size={12} /> {saving ? 'Saved' : 'Save'}
+            <button onClick={() => navigate('/saved')} className="btn btn-secondary btn-sm flex-1 justify-center">
+              <FolderOpen size={12} /> Saved
             </button>
           </div>
         </div>

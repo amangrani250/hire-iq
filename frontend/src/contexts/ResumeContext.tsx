@@ -1,4 +1,4 @@
-import { createContext, useContext, useReducer, useCallback, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useReducer, useCallback, useMemo, useEffect, useRef, type ReactNode } from 'react';
 import type {
   Resume,
   PersonalInfo,
@@ -8,6 +8,13 @@ import type {
   ResumeContextValue,
   SavedResume,
 } from '../types';
+import {
+  MAX_SAVED_RESUMES,
+  SAVED_RESUMES_KEY,
+  loadSavedResumes,
+  normalizeResumeName,
+  persistSavedResumes,
+} from '../lib/resume-storage';
 
 const initialResume: Resume = {
   personal_info: {
@@ -22,25 +29,6 @@ const initialResume: Resume = {
   certifications: [],
 };
 
-function loadSavedResumes(): SavedResume[] {
-  try {
-    const raw = localStorage.getItem('savedResumes');
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as SavedResume[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function persistSavedResumes(resumes: SavedResume[]) {
-  try {
-    localStorage.setItem('savedResumes', JSON.stringify(resumes));
-  } catch {
-    /* storage may be unavailable or full */
-  }
-}
-
 const initialState: ResumeState = {
   resume: initialResume,
   template: 'minimal',
@@ -49,6 +37,7 @@ const initialState: ResumeState = {
   isGenerating: false,
   isImproving: false,
   savedResumes: loadSavedResumes(),
+  storageError: null,
 };
 
 function reducer(state: ResumeState, action: ResumeAction): ResumeState {
@@ -74,29 +63,42 @@ function reducer(state: ResumeState, action: ResumeAction): ResumeState {
     case 'SET_IMPROVING':
       return { ...state, isImproving: action.payload };
     case 'SAVE_RESUME': {
-      const saved = [
-        {
-          id: Date.now(),
-          name: action.name,
-          resume: state.resume,
-          template: state.template,
-          createdAt: new Date().toISOString(),
-        },
-        ...state.savedResumes,
-      ].slice(0, 10);
-      persistSavedResumes(saved);
-      return { ...state, savedResumes: saved };
+      const name = action.name.trim() || `Resume · ${new Date().toLocaleDateString()}`;
+      const key = normalizeResumeName(name);
+      const now = new Date().toISOString();
+      const existing = state.savedResumes.find((item) => normalizeResumeName(item.name) === key);
+
+      const entry: SavedResume = existing
+        ? { ...existing, name, resume: state.resume, template: state.template, updatedAt: now }
+        : {
+            id: Date.now(),
+            name,
+            resume: state.resume,
+            template: state.template,
+            createdAt: now,
+          };
+
+      // Re-saving the same name updates it in place and floats it to the top.
+      const saved = [entry, ...state.savedResumes.filter((item) => item.id !== entry.id)].slice(
+        0,
+        MAX_SAVED_RESUMES
+      );
+      return { ...state, savedResumes: saved, storageError: null };
     }
+    case 'HYDRATE_SAVED':
+      return { ...state, savedResumes: action.payload };
+    case 'STORAGE_ERROR':
+      return { ...state, storageError: action.message };
     case 'LOAD_RESUME':
       return {
         ...state,
         resume: action.payload.resume,
         template: action.payload.template,
+        storageError: null,
       };
     case 'DELETE_RESUME': {
       const saved = state.savedResumes.filter((r) => r.id !== action.id);
-      persistSavedResumes(saved);
-      return { ...state, savedResumes: saved };
+      return { ...state, savedResumes: saved, storageError: null };
     }
     case 'RESET':
       return { ...state, resume: initialResume, atsScore: 0, suggestions: [] };
@@ -112,7 +114,7 @@ function reducer(state: ResumeState, action: ResumeAction): ResumeState {
  */
 type ResumeMeta = Pick<
   ResumeState,
-  'template' | 'atsScore' | 'suggestions' | 'isGenerating' | 'isImproving' | 'savedResumes'
+  'template' | 'atsScore' | 'suggestions' | 'isGenerating' | 'isImproving' | 'savedResumes' | 'storageError'
 >;
 type ResumeActions = Omit<ResumeContextValue, keyof ResumeState>;
 
@@ -122,6 +124,32 @@ const ResumeActionsContext = createContext<ResumeActions | null>(null);
 
 export function ResumeProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
+  const skipFirstPersist = useRef(true);
+
+  // Persist library changes. Kept out of the reducer so a failed write can be
+  // reported instead of silently pretending the resume was stored.
+  useEffect(() => {
+    if (skipFirstPersist.current) {
+      skipFirstPersist.current = false;
+      return;
+    }
+    const result = persistSavedResumes(state.savedResumes);
+    if (!result.ok) {
+      dispatch({ type: 'STORAGE_ERROR', message: result.error });
+    } else if (state.storageError) {
+      dispatch({ type: 'STORAGE_ERROR', message: null });
+    }
+  }, [state.savedResumes, state.storageError]);
+
+  // Keep multiple tabs (and the HERA profile importer) in sync.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== SAVED_RESUMES_KEY && event.key !== null) return;
+      dispatch({ type: 'HYDRATE_SAVED', payload: loadSavedResumes() });
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const setResume = useCallback((data: Resume) => dispatch({ type: 'SET_RESUME', payload: data }), []);
   const updateField = useCallback(
@@ -155,6 +183,7 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
       isGenerating: state.isGenerating,
       isImproving: state.isImproving,
       savedResumes: state.savedResumes,
+      storageError: state.storageError,
     }),
     [
       state.template,
@@ -163,6 +192,7 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
       state.isGenerating,
       state.isImproving,
       state.savedResumes,
+      state.storageError,
     ]
   );
 

@@ -55,6 +55,8 @@ export interface SavedResume {
   resume: Resume;
   template: TemplateType;
   createdAt: string;
+  /** Set when an existing save was overwritten. */
+  updatedAt?: string;
 }
 
 export interface ResumeState {
@@ -65,6 +67,8 @@ export interface ResumeState {
   isGenerating: boolean;
   isImproving: boolean;
   savedResumes: SavedResume[];
+  /** Surfaced in the UI when localStorage rejects a write. */
+  storageError: string | null;
 }
 
 export type ResumeAction =
@@ -76,6 +80,8 @@ export type ResumeAction =
   | { type: 'SET_GENERATING'; payload: boolean }
   | { type: 'SET_IMPROVING'; payload: boolean }
   | { type: 'SAVE_RESUME'; name: string }
+  | { type: 'HYDRATE_SAVED'; payload: SavedResume[] }
+  | { type: 'STORAGE_ERROR'; message: string | null }
   | { type: 'LOAD_RESUME'; payload: { resume: Resume; template: TemplateType } }
   | { type: 'DELETE_RESUME'; id: number }
   | { type: 'RESET' };

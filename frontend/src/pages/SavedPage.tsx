@@ -11,13 +11,13 @@ import usePageTitle from '../hooks/usePageTitle';
 
 export default function SavedPage() {
   usePageTitle('Saved resumes');
-  const { savedResumes } = useResumeMeta();
+  const { savedResumes, storageError } = useResumeMeta();
   const { loadResume, deleteResume } = useResumeActions();
   const navigate = useNavigate();
 
   const handleLoad = (saved: SavedResume) => {
-    loadResume(saved);
-    toast.success('Resume loaded');
+    loadResume({ resume: saved.resume, template: saved.template });
+    toast.success(`Loaded “${saved.name}”`);
     navigate('/builder');
   };
 
@@ -42,6 +42,15 @@ export default function SavedPage() {
         }
       />
 
+      {storageError && (
+        <p
+          role="alert"
+          className="mt-6 rounded-lg border border-danger/25 bg-danger/10 px-3.5 py-2.5 text-[12.5px] text-danger"
+        >
+          {storageError}
+        </p>
+      )}
+
       <div className="mt-8">
         {savedResumes.length === 0 ? (
           <EmptyState
@@ -56,47 +65,53 @@ export default function SavedPage() {
           />
         ) : (
           <div className="grid gap-3">
-            {savedResumes.map((saved: SavedResume) => (
-              <Card
-                key={saved.id}
-                interactive
-                className="flex flex-wrap items-center justify-between gap-4 p-4 sm:flex-nowrap"
-              >
-                <div className="flex min-w-0 items-center gap-3.5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-subtle text-muted-foreground">
-                    <FileText size={17} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-[13.5px] font-medium text-foreground">{saved.name}</p>
-                    <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-                      {saved.template} template · saved{' '}
-                      {new Date(saved.createdAt).toLocaleDateString()}
-                    </p>
+            {savedResumes.map((saved: SavedResume) => {
+              const role = saved.resume?.personal_info?.title?.trim();
+              const savedOn = new Date(saved.updatedAt ?? saved.createdAt).toLocaleDateString();
+              return (
+                <Card
+                  key={saved.id}
+                  interactive
+                  className="flex flex-wrap items-center justify-between gap-4 p-4 sm:flex-nowrap"
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-subtle text-muted-foreground">
+                      <FileText size={17} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-[13.5px] font-medium text-foreground">{saved.name}</p>
+                      <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">
+                        {role ? `${role} · ` : ''}
+                        {saved.template} template · saved {savedOn}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-1.5">
-                  <Button onClick={() => handleLoad(saved)} variant="outline" size="sm">
-                    <ExternalLink size={12} /> Load
-                  </Button>
-                  <Button
-                    onClick={() => handleDelete(saved.id)}
-                    variant="ghost"
-                    size="sm"
-                    className="text-muted-foreground hover:bg-danger/10 hover:text-danger"
-                    aria-label={`Delete ${saved.name}`}
-                  >
-                    <Trash2 size={14} />
-                  </Button>
-                </div>
-              </Card>
-            ))}
+                  <div className="flex items-center gap-1.5">
+                    <Button onClick={() => handleLoad(saved)} variant="outline" size="sm">
+                      <ExternalLink size={12} /> Load
+                    </Button>
+                    <Button
+                      onClick={() => handleDelete(saved.id)}
+                      variant="ghost"
+                      size="sm"
+                      className="text-muted-foreground hover:bg-danger/10 hover:text-danger"
+                      aria-label={`Delete ${saved.name}`}
+                    >
+                      <Trash2 size={14} />
+                    </Button>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
         )}
       </div>
 
       <p className="mt-6 text-[11.5px] text-muted-foreground">
-        Up to 10 resumes are kept on this device. Clearing your browser data removes them.
+        {savedResumes.length > 0
+          ? `${savedResumes.length} of 10 resumes kept on this device. Saving the same name updates that resume. Clearing your browser data removes them.`
+          : 'Up to 10 resumes are kept on this device. Clearing your browser data removes them.'}
       </p>
     </div>
   );
