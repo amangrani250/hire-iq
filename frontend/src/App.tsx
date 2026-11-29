@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion, type Variants } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
@@ -20,6 +20,7 @@ const TechInterviewSetup = lazy(() => import('./pages/TechInterviewSetup'));
 const JobPrepPage = lazy(() => import('./pages/JobPrepPage'));
 const JobRoadmapPage = lazy(() => import('./pages/JobRoadmapPage'));
 const CodingLabPage = lazy(() => import('./pages/CodingLabPage'));
+const HeraPage = lazy(() => import('./pages/HeraPage'));
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -65,6 +66,22 @@ function FeatureRoute({ path, Component }: { path: string; Component: LazyExotic
 export default function App() {
   const location = useLocation();
   const isInterviewRoom = location.pathname.startsWith('/interview');
+  const isHeraRoom = location.pathname.startsWith('/hera');
+  const isLanding = location.pathname === '/';
+  const hideAppNav = isInterviewRoom || isLanding || isHeraRoom;
+
+  useEffect(() => {
+    if (location.hash) {
+      const id = location.hash.slice(1);
+      const timer = window.setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 140);
+      return () => window.clearTimeout(timer);
+    }
+
+    window.scrollTo({ top: 0, left: 0 });
+    return undefined;
+  }, [location.pathname, location.hash]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -76,11 +93,11 @@ export default function App() {
                 Skip to content
               </a>
 
-              {!isInterviewRoom && <AppNavbar />}
+              {!hideAppNav && <AppNavbar />}
 
               <main
                 id="main-content"
-                className={`flex-1 ${isInterviewRoom ? '' : 'pt-nav'}`}
+                className={`flex-1 ${hideAppNav ? '' : 'pt-nav'}`}
               >
                 <ErrorBoundary key={location.pathname}>
                   <AnimatePresence mode="wait" initial={false}>
@@ -113,13 +130,14 @@ export default function App() {
                       path="/coding-lab"
                       element={<FeatureRoute path="/coding-lab" Component={CodingLabPage} />}
                     />
+                    <Route path="/hera" element={<FeatureRoute path="/hera" Component={HeraPage} />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
                   </AnimatePresence>
                 </ErrorBoundary>
               </main>
 
-              {!isInterviewRoom && <Footer />}
+              {!isInterviewRoom && !isHeraRoom && <Footer />}
             </div>
 
             <Toaster

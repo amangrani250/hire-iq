@@ -21,10 +21,12 @@ export default function Logo({
   to = '/',
   className,
   showWordmark = true,
+  inverted = false,
 }: {
   to?: string;
   className?: string;
   showWordmark?: boolean;
+  inverted?: boolean;
 }) {
   return (
     <Link
@@ -34,8 +36,13 @@ export default function Logo({
     >
       <LogoMark className="transition-transform duration-200 group-hover:scale-105" />
       {showWordmark && (
-        <span className="text-[15px] font-semibold tracking-[-0.03em] text-foreground">
-          Hire<span className="text-primary">IQ</span>
+        <span
+          className={cn(
+            'text-[15px] font-semibold tracking-[-0.03em]',
+            inverted ? 'text-white' : 'text-foreground'
+          )}
+        >
+          Hire<span className={inverted ? 'text-indigo-300' : 'text-primary'}>IQ</span>
         </span>
       )}
     </Link>

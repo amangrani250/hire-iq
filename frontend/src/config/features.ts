@@ -9,6 +9,13 @@ export interface Feature {
 
 const features: Feature[] = [
   {
+    key: 'hera',
+    label: 'HERA',
+    path: '/hera',
+    description: 'Real-time AI study companion',
+    enabled: true,
+  },
+  {
     key: 'tech-interview',
     label: 'Tech Interview',
     path: '/tech-interview',

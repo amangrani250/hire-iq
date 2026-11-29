@@ -91,38 +91,54 @@ WARMUPS = [
 
 CHALLENGES = [
     {
-        "id": "pair-sum",
-        "title": "Pair Sum",
+        "id": "fibonacci",
+        "title": "Fibonacci Series",
         "difficulty": "easy",
-        "summary": "Find the two indices whose values add up to a target.",
+        "summary": "Print the first n numbers of the Fibonacci series.",
         "prompt": (
-            "Read n and target from the first line, then n integers from the second line. "
-            "Print two space-separated 0-based indices i and j (i < j) such that "
-            "nums[i] + nums[j] == target. Exactly one valid pair exists."
+            "Read a single integer n from the first line. Print the first n numbers of the "
+            "Fibonacci series on one line, separated by single spaces, starting with 0 and 1. "
+            "F(0) = 0, F(1) = 1, and F(k) = F(k-1) + F(k-2)."
         ),
         "constraints": [
-            "2 <= n <= 100,000",
-            "-1,000,000,000 <= nums[i], target <= 1,000,000,000",
-            "Exactly one valid pair exists",
+            "1 <= n <= 40",
+            "Print exactly n numbers on one line",
+            "Separate numbers with a single space",
             "Aim for O(n) time",
         ],
         "examples": [
-            {"input": "4 9\n2 7 11 15", "output": "0 1"},
-            {"input": "3 6\n3 2 4", "output": "1 2"},
+            {"input": "5", "output": "0 1 1 2 3"},
+            {"input": "8", "output": "0 1 1 2 3 5 8 13"},
         ],
         "hints": [
-            "Store values you have already seen in a hash map.",
-            "Map each value to its index, then look for target - value.",
-            "Return the pair whose indices are in ascending order.",
+            "Start with two seed values: 0 and 1.",
+            "Print the current value, then advance the pair to (b, a + b).",
+            "Handle n = 1 so the output is just 0.",
         ],
         "expected_complexity": "O(n) time, O(n) space",
         "estimated_minutes": 15,
         "tests": [
-            {"name": "sample 1", "input": "4 9\n2 7 11 15\n", "expected": "0 1", "sample": True},
-            {"name": "sample 2", "input": "3 6\n3 2 4\n", "expected": "1 2", "sample": True},
-            {"name": "duplicates", "input": "2 6\n3 3\n", "expected": "0 1", "sample": False},
-            {"name": "negative values", "input": "6 8\n-3 4 3 90 1 5\n", "expected": "2 5", "sample": False},
-            {"name": "large values", "input": "5 2000000000\n1000000000 1 2 3 1000000000\n", "expected": "0 4", "sample": False},
+            {"name": "sample 1", "input": "5\n", "expected": "0 1 1 2 3", "sample": True},
+            {"name": "sample 2", "input": "8\n", "expected": "0 1 1 2 3 5 8 13", "sample": True},
+            {"name": "one term", "input": "1\n", "expected": "0", "sample": False},
+            {"name": "two terms", "input": "2\n", "expected": "0 1", "sample": False},
+            {
+                "name": "ten terms",
+                "input": "10\n",
+                "expected": "0 1 1 2 3 5 8 13 21 34",
+                "sample": False,
+            },
+            {
+                "name": "forty terms",
+                "input": "40\n",
+                "expected": (
+                    "0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 "
+                    "6765 10946 17711 28657 46368 75025 121393 196418 317811 514229 "
+                    "832040 1346269 2178309 3524578 5702887 9227465 14930352 24157817 "
+                    "39088169 63245986"
+                ),
+                "sample": False,
+            },
         ],
     },
     {

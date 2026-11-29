@@ -10,11 +10,18 @@ const OPTIONS: Array<{ value: ThemeMode; label: string; icon: typeof Sun }> = [
   { value: 'system', label: 'System', icon: Monitor },
 ];
 
-export default function ThemeToggle({ className }: { className?: string }) {
+export default function ThemeToggle({
+  className,
+  tone = 'default',
+}: {
+  className?: string;
+  tone?: 'default' | 'invert';
+}) {
   const { mode, setMode, theme } = useTheme();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const ActiveIcon = theme === 'dark' ? Moon : Sun;
+  const inverted = tone === 'invert';
 
   useEffect(() => {
     if (!open) return undefined;
@@ -38,14 +45,20 @@ export default function ThemeToggle({ className }: { className?: string }) {
     <div ref={wrapperRef} className={cn('relative', className)}>
       <button
         type="button"
-        className="btn btn-ghost btn-sm h-9 gap-1 rounded-md px-2.5"
+        className={cn(
+          'btn btn-ghost btn-sm h-9 gap-1 rounded-md px-2.5',
+          inverted && 'text-white/70 hover:bg-white/10 hover:text-white'
+        )}
         aria-label={`Theme: ${theme}. Change theme`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
         <ActiveIcon size={15} />
-        <ChevronDown size={12} className="text-muted-foreground/70" />
+        <ChevronDown
+          size={12}
+          className={inverted ? 'text-white/40' : 'text-muted-foreground/70'}
+        />
       </button>
 
       {open && (

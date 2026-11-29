@@ -375,7 +375,7 @@ export default function CodingLabPage() {
   const loadError = catalogError instanceof Error ? catalogError.message : '';
   const [languageId, setLanguageId] = useState('python');
   const [difficulty, setDifficulty] = useState<CodingDifficulty>('easy');
-  const [challengeId, setChallengeId] = useState('pair-sum');
+  const [challengeId, setChallengeId] = useState('fibonacci');
   const [started, setStarted] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [code, setCode] = useState('');

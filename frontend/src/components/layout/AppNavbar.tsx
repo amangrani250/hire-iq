@@ -45,6 +45,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: RESUME_ITEMS,
     match: ['/builder', '/saved'],
   },
+  ...(enabledPaths.has('/hera') ? [{ label: 'HERA', to: '/hera' }] : []),
   ...(enabledPaths.has('/coding-lab')
     ? [{ label: 'Code Lab', to: '/coding-lab' }]
     : []),

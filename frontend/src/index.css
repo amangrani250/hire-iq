@@ -2461,3 +2461,100 @@
   body { background: #fff !important; }
   .resume-preview-shell { box-shadow: none; border: 0; }
 }
+
+/* ============================================================================
+   HERA - live study companion
+   ========================================================================== */
+
+@keyframes hera-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes hera-blink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.08); }
+}
+@keyframes hera-ring {
+  0% { transform: scale(0.92); opacity: 0.5; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@keyframes hera-scan {
+  0% { transform: translateY(-130%); opacity: 0; }
+  25% { opacity: 0.5; }
+  100% { transform: translateY(130%); opacity: 0; }
+}
+@keyframes hera-glow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+@keyframes hera-wave {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes hera-caret {
+  0%, 45% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes hera-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes hera-mic-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+.hera-float { animation: hera-float 6.5s ease-in-out infinite; }
+.hera-blink { animation: hera-blink 5.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.hera-ring-pulse { animation: hera-ring 2.4s ease-out infinite; }
+.hera-glow { animation: hera-glow 4.5s ease-in-out infinite; }
+.hera-scan { animation: hera-scan 5.5s ease-in-out infinite; }
+.hera-orbit { animation: hera-orbit 36s linear infinite; transform-origin: center; }
+.hera-caret { animation: hera-caret 1s steps(1) infinite; }
+.hera-mic-ring { animation: hera-mic-ring 1.8s ease-out infinite; }
+.hera-wave-bar {
+  transform-origin: center;
+  animation: hera-wave 1.2s ease-in-out infinite;
+}
+.hera-scroll { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.28) transparent; }
+.hera-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.hera-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.26);
+  border-radius: 999px;
+}
+.hera-scroll::-webkit-scrollbar-track { background: transparent; }
+
+.hera-glass {
+  background: rgba(13, 18, 38, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  backdrop-filter: blur(18px);
+}
+
+.hera-stage-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 45%, black 12%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 45%, black 12%, transparent 78%);
+}
+
+/* AI response renderer */
+.hera-markdown .hljs {
+  background: transparent !important;
+  padding: 0 !important;
+}
+.hera-markdown pre code {
+  font-family: var(--font-mono);
+  white-space: pre;
+}
+.hera-markdown .task-list-item {
+  list-style: none;
+}
+.hera-markdown .hera-code-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.hera-markdown .hera-code-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.26);
+  border-radius: 999px;
+}

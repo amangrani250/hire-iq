@@ -165,7 +165,7 @@ The Coding Lab is fully HTTP-based, so it works on Vercel with Judge0.
 Open **Code Lab** in the navigation (`/coding-lab`).
 
 1. Choose an available runtime — Python, JavaScript, TypeScript, or Java. The catalog only enables runtimes that are installed on the backend host.
-2. Pick a difficulty and challenge (Pair Sum, Balanced Brackets, or Merge Intervals).
+2. Pick a difficulty and challenge (Fibonacci Series, Balanced Brackets, or Merge Intervals).
 3. Aira asks warm-up questions about requirements, testing, debugging, and engineering judgment.
 4. Solve the challenge in a CodeMirror 6 editor with language highlighting, autosave, and keyboard shortcuts.
 5. **Run** executes the visible samples; **Submit** runs the full hidden suite.
@@ -181,6 +181,76 @@ POST /api/coding/review
 ```
 
 The judge uses the local toolchain during development and Judge0 CE on Vercel. Replace the remote provider with an isolated container/job worker if you need stronger isolation or higher throughput for a public multi-tenant service.
+
+---
+
+## 🎧 HERA — real-time study companion
+
+Open **HERA** from the navigation (`/hera`), or from the landing page. HERA is an always-on study companion, separate from the interview flow.
+
+### Two voice providers
+
+1. **Native speech-to-speech (preferred):** OpenAI Realtime over WebRTC. The backend mints a short-lived client secret; audio flows directly between the browser and OpenAI. HERA is interruptible through server VAD, and transcripts stream incrementally.
+2. **Browser pipeline (automatic fallback):** browser speech recognition → Groq token streaming over SSE → browser speech synthesis (or ElevenLabs if configured). Continuous listening and barge-in are handled client-side.
+
+`GET /api/hera/config` reports the active provider. If `OPENAI_API_KEY` is missing, commented out, or rejected, HERA starts in browser mode and says so in the UI.
+
+### Backend
+
+```bash
+cd backend
+uvicorn main:app --reload --port 8000
+```
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/hera/config` | Provider capabilities and privacy notes |
+| `POST /api/hera/session` | Create an isolated session + realtime secret when available |
+| `POST /api/hera/chat` | SSE token stream for the browser pipeline |
+| `POST /api/hera/tts` | ElevenLabs/gTTS audio for one sentence |
+| `POST /api/hera/summary` | Structured end-of-session summary |
+| `POST /api/hera/end` | Drop the in-memory session |
+
+### Environment
+
+```env
+# Native realtime + better voice (optional but recommended)
+OPENAI_API_KEY=sk-...
+HERA_REALTIME_MODEL=gpt-4o-realtime-preview
+HERA_REALTIME_VOICE=shimmer
+
+# Browser-pipeline reasoning (already used by HireIQ)
+GROQ_API_KEY=gsk_...
+HERA_GROQ_MODEL=qwen/qwen3.8-27b
+
+# Optional studio voice for the browser pipeline
+ELEVENLABS_API_KEY=...
+HERA_TTS_MODEL=eleven_turbo_v2_5
+HERA_TTS_VOICE=
+
+HERA_SESSION_TTL=3600
+HERA_MAX_TURNS=80
+```
+
+Keys stay on the server. The browser only receives a short-lived OpenAI Realtime client secret. HERA never accepts or stores raw audio; the browser pipeline sends text only, and summaries stay in `localStorage` unless you add a database.
+
+### Session privacy and isolation
+
+- Every session gets a random `session_id` + `session_token`, validated on chat, summary, and end.
+- Sessions are held in an in-memory TTL cache; there is no cross-student sharing.
+- Opening HERA from the profile sheet can import your latest **saved resume** (name, target role, skills, project) with an explicit click.
+- No authentication/database exists in the current HireIQ build, so HERA sessions are anonymous. Wire the session to your auth user when you add one.
+
+### Testing checklist
+
+1. Open `/hera` → **Type instead** → greeting + text answer.
+2. End the conversation → summary appears and is saved in History.
+3. Start a voice session → allow the mic → speak; HERA should answer out loud.
+4. Interrupt while she speaks (works natively with a valid Realtime key; in browser mode it depends on the browser's speech recognizer and echo cancellation — headphones recommended).
+5. Refresh the page → the active session ends cleanly, history remains.
+6. Two browser profiles → independent sessions and histories.
+
+The UI supports live captions, mute, text fallback, voice selection, reduce-motion, session history, and an optional voice-reply toggle. Browser speech recognition is best in Chrome/Edge; unsupported browsers automatically fall back to text.
 
 ---
 

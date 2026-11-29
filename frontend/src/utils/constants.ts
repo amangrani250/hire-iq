@@ -12,6 +12,9 @@ export const STORAGE_KEYS = {
   THEME: 'theme',
   SAVED_RESUMES: 'savedResumes',
   ROADMAP_PROGRESS: 'hire_iq_roadmap_progress',
+  HERA_PROFILE: 'hireiq:hera:profile',
+  HERA_PREFS: 'hireiq:hera:prefs',
+  HERA_HISTORY: 'hireiq:hera:history',
 } as const;
 
 export const APP_CONFIG = {

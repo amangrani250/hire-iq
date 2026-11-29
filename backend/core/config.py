@@ -17,6 +17,15 @@ class Settings(BaseSettings):
     OPENAI_TTS_VOICE: str = "nova"
     ELEVENLABS_VOICE: str = "21m00Tcm4TlvDq8ikWAM"
 
+    # HERA — real-time study companion
+    HERA_REALTIME_MODEL: str = "gpt-4o-realtime-preview"
+    HERA_REALTIME_VOICE: str = "shimmer"
+    HERA_GROQ_MODEL: str = ""
+    HERA_TTS_MODEL: str = "eleven_turbo_v2_5"
+    HERA_TTS_VOICE: str = ""
+    HERA_SESSION_TTL: int = 3600
+    HERA_MAX_TURNS: int = 80
+
     SESSION_TTL: int = 1800
     MAX_RESUME_CHARS: int = 4000
     MAX_MESSAGE_LEN: int = 2000
@@ -68,6 +77,38 @@ class Settings(BaseSettings):
         if self.OPENAI_API_KEY:
             return "openai"
         return "gtts"
+
+    @property
+    def OPENAI_KEY_USABLE(self) -> bool:
+        """True only for a real OpenAI API key.
+
+        `.env` files in the wild often contain commented placeholders such as
+        ``OPENAI_API_KEY=# add your key``.  Those are truthy strings, but they
+        can never mint a Realtime token, so treat them as unavailable.
+        """
+        key = (self.OPENAI_API_KEY or "").strip().strip('"').strip("'")
+        return key.startswith("sk-") and len(key) >= 30
+
+    @property
+    def HERA_REALTIME_AVAILABLE(self) -> bool:
+        return self.OPENAI_KEY_USABLE
+
+    @property
+    def HERA_TTS_VOICE_ID(self) -> str:
+        return (self.HERA_TTS_VOICE or self.ELEVENLABS_VOICE).strip()
+
+    @property
+    def HERA_MODEL(self) -> str:
+        """Markdown-aware conversational model for HERA.
+
+        The task-specific interview model (gpt-oss) tends to refuse structured
+        Markdown; the analysis model (Qwen) follows it reliably.
+        """
+        return (
+            self.HERA_GROQ_MODEL
+            or self.GROQ_MODEL_ANALYSIS
+            or self.GROQ_MODEL_INTERVIEW
+        ).strip()
 
 settings = Settings()
 
